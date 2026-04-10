@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -11,7 +11,7 @@ import {
   Dimensions,
   Image,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
@@ -37,7 +37,6 @@ const TOKENS = {
     outline: 'rgba(0, 0, 0, 0.08)',
   },
   typography: {
-    // Exact sizing from reference image
     headlineSize: 48,
     lineHeight: 52,
     letterSpacing: -2,
@@ -52,8 +51,18 @@ const TOKENS = {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  const params = useLocalSearchParams();
+  
+  // Initialize email state with the parameter if it was passed from Register screen
+  const [email, setEmail] = useState((params.email as string) || '');
   const [password, setPassword] = useState('');
+
+  // Update email if the params change (e.g. user goes back and comes back with new email)
+  useEffect(() => {
+    if (params.email) {
+      setEmail(params.email as string);
+    }
+  }, [params.email]);
 
   const handleSignIn = () => {
     router.replace('/(tabs)');
@@ -204,7 +213,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: height * 0.54, // Adjusted for 3-line headline
+    height: height * 0.54,
     borderBottomLeftRadius: 50,
     borderBottomRightRadius: 50,
     overflow: 'hidden',
@@ -221,13 +230,13 @@ const styles = StyleSheet.create({
   },
   headerTypography: {
     paddingHorizontal: 32,
-    paddingTop: 30, // Reduced from 60 to 30
+    paddingTop: 30,
     paddingBottom: 20,
     zIndex: 10,
   },
   headline: {
     fontSize: TOKENS.typography.headlineSize,
-    fontWeight: '900', // Extremely bold as per image
+    fontWeight: '900',
     color: '#FFFFFF',
     lineHeight: TOKENS.typography.lineHeight,
     letterSpacing: TOKENS.typography.letterSpacing,
